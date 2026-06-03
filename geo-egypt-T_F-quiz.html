@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شيت جيو مصر - 42 سؤال صح وغلط مع التصحيح</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; transition: background-color 0.3s, color 0.3s; touch-action: manipulation; }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* توازن ألوان الدارك مود الاحترافي عالي الراحة للعين */
+        html.dark body { background-color: #0b0f19 !important; color: #f1f5f9 !important; }
+        html.dark header { background-color: #111827 !important; border-bottom: 1px solid #1f2937 !important; }
+        html.dark #navigation-sidebar, html.dark #quiz-card, html.dark #progress-container, html.dark #results-screen { 
+            background-color: #111827 !important; 
+            border-color: #1f2937 !important; 
+            color: #f1f5f9 !important; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4) !important;
+        }
+        html.dark h1, html.dark h2, html.dark h3, html.dark #question-text { color: #ffffff !important; }
+        
+        html.dark input[type="text"] { 
+            background-color: #0b0f19 !important; 
+            color: #ffffff !important; 
+            border-color: #4b5563 !important; 
+        }
+        html.dark input[type="text"]::placeholder { color: #94a3b8 !important; }
+
+        .model-answers-box { background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; }
+        html.dark .model-answers-box { 
+            background-color: #1f2937 !important; 
+            border-color: #374151 !important; 
+            color: #ffffff !important; 
+        }
+
+        html.dark #btn-prev { background-color: #1f2937 !important; color: #e2e8f0 !important; }
+        html.dark #btn-prev:hover:not(:disabled) { background-color: #374151 !important; }
+
+        html.dark .bg-indigo-50 { background-color: #1f2937 !important; }
+        html.dark .ring-indigo-100 { --tw-ring-color: #1e1b4b !important; }
+        
+        /* ضبط درجات الألوان للـ Feedback في الدارك مود لمنع بهتان العين */
+        html.dark .bg-emerald-50 { background-color: #064e3b !important; border-color: #047857 !important; }
+        html.dark .bg-rose-50 { background-color: #1a1012 !important; border-color: #5c1d24 !important; }
+        html.dark .bg-slate-50 { background-color: #1f2937 !important; border-color: #374151 !important; }
+        html.dark .bg-emerald-50 p, html.dark .bg-rose-50 p, html.dark .bg-slate-50 p { color: #cbd5e1 !important; }
+        
+        html.dark #final-correct { color: #34d399 !important; }
+        html.dark #final-wrong { color: #fca3a3 !important; }
+        html.dark #final-unanswered { color: #94a3b8 !important; }
+
+        html.dark .bg-slate-200 { background-color: #374151 !important; color: #ffffff !important; }
+        html.dark .bg-slate-200:hover { background-color: #4b5563 !important; }
+
+        html.dark .text-blue-600, html.dark .text-indigo-600 { color: #818cf8 !important; }
+        html.dark .text-slate-900 { color: #ffffff !important; }
+        html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700 { color: #cbd5e1 !important; }
+        html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #1f2937 !important; }
+        html.dark .bg-slate-50 { background-color: #0b0f19 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-16">
+
+    <header class="bg-purple-700 text-white shadow-md sticky top-0 z-50 py-3 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-purple-600 text-white p-1.5 rounded-lg text-lg">✔</span>
+                <h1 class="text-base md:text-xl font-bold tracking-tight">شيت صح وغلط مع التصحيح (جيولوجية مصر)</h1>
+            </div>
+            
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-purple-800 hover:bg-purple-600 transition cursor-pointer text-sm md:text-base flex items-center gap-1 focus:outline-none" title="تغيير المظهر">
+                    <span id="theme-icon">🌙</span>
+                    <span class="hidden md:inline text-xs font-semibold">المظهر</span>
+                </button>
+
+                <button onclick="confirmRestart()" class="p-2 rounded-lg bg-amber-600 hover:bg-amber-500 transition cursor-pointer text-sm md:text-base flex items-center gap-1 focus:outline-none shadow-sm" title="إعادة الامتحان من جديد">
+                    <span>🔄</span>
+                    <span class="hidden md:inline text-xs font-semibold">إعادة الآن</span>
+                </button>
+                
+                <div class="bg-purple-800/60 px-3 py-1.5 rounded-lg text-xs md:text-sm">
+                    النتيجة: <span id="live-score" class="font-black text-emerald-300">0</span> / <span id="answered-count" class="font-bold">0</span>
+                </div>
+                
+                <div class="bg-purple-950 text-yellow-300 px-2.5 py-1.5 rounded-lg font-mono text-xs md:text-sm font-bold">
+                    ⏱️ <span id="timer">00:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 md:px-6 mt-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <div id="navigation-sidebar" class="lg:col-span-1 bg-white p-4 rounded-2xl shadow-sm border border-slate-100 max-h-[250px] lg:max-h-[calc(100vh-120px)] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3 border-b border-slate-100 pb-2">
+                <h2 class="font-bold text-sm md:text-base text-purple-600">الأسئلة والتقدم</h2>
+                <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-bold"><span id="sidebar-progress">0</span> / <span class="total-questions-count">42</span></span>
+            </div>
+            <div class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-4 gap-1.5 text-center" id="questions-grid">
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 space-y-4">
+            
+            <div id="progress-container" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-1.5 text-xs md:text-sm font-bold">
+                    <span class="text-purple-600" id="current-question-title">جاري التحميل...</span>
+                    <span id="progress-percent" class="text-slate-400 font-mono">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-gradient-to-l from-purple-500 to-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="quiz-card" class="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-slate-100 min-h-[380px] flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start gap-4 mb-6">
+                        <div id="question-text" class="text-base md:text-lg font-bold text-slate-900 leading-relaxed pt-1">
+                            جاري تحميل الأسئلة...
+                        </div>
+                        <button id="btn-flag" onclick="toggleFlag()" class="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center transition cursor-pointer text-slate-400 shrink-0 select-none hover:border-amber-500 focus:outline-none" title="تعليم السؤال لمراجعته لاحقاً">
+                            ⭐
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 my-4">
+                        <button id="choice-true" onclick="selectChoice(true)" class="p-4 rounded-2xl border-2 font-bold text-center transition-all cursor-pointer focus:outline-none flex items-center justify-center gap-2 text-base">
+                            <span>✔️</span> عبارة صحيحة
+                        </button>
+                        <button id="choice-false" onclick="selectChoice(false)" class="p-4 rounded-2xl border-2 font-bold text-center transition-all cursor-pointer focus:outline-none flex items-center justify-center gap-2 text-base">
+                            <span>❌</span> عبارة خاطئة
+                        </button>
+                    </div>
+
+                    <div id="correction-wrapper" class="hidden my-4 p-4 rounded-2xl border border-dashed border-purple-200 bg-purple-50/20">
+                        <label class="block font-bold text-xs md:text-sm text-purple-700 mb-2">قم بكتابة التصحيح العلمي للعبارة الخاطئة:</label>
+                        <input type="text" id="correction-input" class="w-full p-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition font-bold text-slate-900 bg-white border-slate-200" placeholder="ما هو المصطلح أو البديل الصحيح؟...">
+                    </div>
+                </div>
+
+                <div id="feedback-panel" class="mt-5 p-4 rounded-xl hidden transition-all duration-300 border">
+                </div>
+
+                <div class="flex justify-between items-center mt-8 pt-4 border-t border-slate-100">
+                    <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition font-bold text-xs md:text-sm disabled:opacity-30 disabled:cursor-not-allowed">
+                        السابق
+                    </button>
+                    
+                    <button id="btn-check" onclick="checkCurrentAnswer()" class="px-5 py-2 rounded-xl bg-purple-600 text-white hover:bg-purple-700 transition font-bold text-xs md:text-sm shadow-sm">
+                        تحقق من الإجابة ✔
+                    </button>
+
+                    <button id="btn-next" onclick="navigateQuestion(1)" class="px-5 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition font-bold text-xs md:text-sm hidden">
+                        السؤال التالي ➡️
+                    </button>
+                    <button id="btn-submit-quiz" onclick="showResults()" class="px-5 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-700 transition font-bold text-xs md:text-sm hidden shadow-md">
+                        🏁 إنهاء وتسليم الإجابات
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-screen" class="bg-white p-5 md:p-10 rounded-3xl shadow-lg border border-slate-100 hidden text-center space-y-6">
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900">تقرير التحصيل النهائي - صح وغلط بالتصحيح</h2>
+                
+                <div class="inline-flex items-center justify-center p-6 bg-purple-50 rounded-full my-2 ring-8 ring-purple-100">
+                    <div class="text-4xl md:text-5xl font-black text-purple-600"><span id="final-percentage">0</span>%</div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-xs md:text-sm">
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <p class="text-slate-500 font-semibold">إجابات صحيحة تماماً</p>
+                        <p class="text-2xl font-black text-emerald-600 mt-1" id="final-correct">0</p>
+                    </div>
+                    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                        <p class="text-slate-500 font-semibold">أخطاء (اختيار أو تصحيح غلط)</p>
+                        <p class="text-2xl font-black text-rose-600 mt-1" id="final-wrong">0</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <p class="text-slate-500 font-semibold">الأسئلة المتروكة</p>
+                        <p class="text-2xl font-black text-slate-600 mt-1" id="final-unanswered">0</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+                    <button onclick="exportMistakesToFile()" class="px-6 py-3 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700 transition shadow-md text-xs md:text-sm cursor-pointer flex items-center justify-center gap-1.5">
+                        💾 تحميل ملزمة الأخطاء للتصحيح (.html)
+                    </button>
+                    <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-slate-200 text-slate-800 font-bold hover:bg-slate-300 transition text-xs md:text-sm cursor-pointer">
+                        🔄 إعادة المحاولة من جديد
+                    </button>
+                </div>
+
+                <div class="text-right border-t border-slate-100 pt-6 mt-8">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">🔍 مراجعة جميع العبارات الجيولوجية بالتفصيل:</h3>
+                    <div id="comprehensive-review-container" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const quizData = [
+            { id: 1, q: "مكون الجلف الكبير يضاهى جانبيا مكون ابو بلاص + مكون السباعية.", isTrue: false, correction: ["الست هلالات", "مكون الست هلالات", "Six Hills"], e: "استراتجرافياً، يعادل مكون الجلف الكبير (الذي يغطي الطباشيري المبكر في الجنوب الغربي) كل من مكون أبو بلاص ومكون الست هلالات في نفس النطاق الزمني." },
+            { id: 2, q: "المواد المجواه فى الاماكن العالية فى الجزء الشرقى ابان الطباشيرى المبكر تترسب فى الحوض الغربى مكونه الست هلالات فى الجنوب والعلمين فى الشمال.", isTrue: false, correction: ["علم البويب", "مكون علم البويب"], e: "المواد المجواة من المرتفعات الشرقية ترسبت في الحوض الغربي كأنظمة نهرية (Fluvial deposits) مكونة 'الست هلالات' جنوباً، ومكون 'علم البويب' الفتاتي شمالاً، وليس العلمين الدولومايتي." },
+            { id: 3, q: "اختفاء طبقات الترياسى فى معظم ابار شمال الصحراء الغربية يعزى الى ان هذه المنطقة تعرضت لعمليات رفع uplifting مما ادى الى ترسيب طبقات الطباشيرى بدون توافق فوق طبقات البرمى القارية.", isTrue: false, correction: ["الجوراسي", "الجوراسى"], e: "مع نهاية الباليوزوي شهدت شمال الصحراء الغربية تراجعاً للبحار وارتفاعاً جعلها عرضة للنحت، حتى عاد التقدم البحري في الميزوزوي ليُرسب طبقات الجوراسي الأوسط مباشرة فوق طبقات الكربوني أو القديمة." },
+            { id: 4, q: "البيئة المناسبة لترسيب طبقات الطفل هى قارية بينما بيئة ترسيب الطباشير بيئة ضحلة.", isTrue: false, correction: ["بيئة الطفل ضحلة وبيئة الطباشير عميقة", "طفل ضحلة وطباشير عميقة"], e: "طبقات الطباشير (Chalk) مثل مكوني السدر والخومن ترسبت في بيئات بحرية مفتوحة وتحت شاطئية عميقة (Open marine/outer shelf)، بينما الطفل يميل للترسيب في البيئات الضحلة أو الانتقالية." },
+            { id: 5, q: "مكون المعادى فى منطقة المقطم- المعادى يضاهى مكونات الجيوشى والقرن فى منطقة حلوان.", isTrue: false, correction: ["وادي حوف وادي جراوي القرن", "وادي حوف", "وادي جراوي", "القرن"], e: "مكون المعادي (الإيوسين العلوي) in القاهرة له ثلاث مكافئات استراتجرافية في قطاع حلوان من الأسفل للأعلى وهي: وادي حوف، وادي جراوي، ومكون القرن." },
+            { id: 6, q: "يرجع اختفاء الطبقات العليا من عصر الطباشيرى فى جنوب مصر لتعرضها لاحداث تكتونية فى نهاية الطباشيرى ادت الى غيابها.", isTrue: false, correction: ["عوامل التعرية", "عوامل النحت والتعرية", "التعرية"], e: "توقفت حركة الهبوط وحدث ارتفاع أدى لانحسار بحر الكريتاسي أولاً عن الجنوب، مما عرض الرواسب الجنوبية لعوامل النحت والتعرية لفترة أطول من الشمال، فغابت الطبقات العليا." },
+            { id: 7, q: "مكون جبل القطرانى (الاوليجوسين) فى منطقة الفيوم يكافئ مكون النخيل شرق خليج السويس وسيناء.", isTrue: false, correction: ["مكون الطيبة", "الطيبة", "أبو زنيمة", "ابو زنيمة"], e: "مكون جبل القطراني ينتمي لعصر الأوليجوسين، ويكافئه استراتجرافياً في سيناء وخليج السويس مكون الطيبة (ويسمى أحياناً أبو زنيمة)، بينما مكون النخيل يمتد عمره للماستريختي-الباليوسين." },
+            { id: 8, q: "يتم استخراج خام الفوسفات من منطقة جبل الضوى بالبحر الاحمر من النطاق العلوى الذى ينتمى للعطشان.", isTrue: false, correction: ["النطاق الأوسط", "النطاق الاوسط", "الضوي"], e: "يتركب الفوسفات في منطقة سفاجا-القصير من 3 نطاقات: العلوي (العطشان)، الأوسط (الضوي)، والسفلي (الحمادات). خام الفوسفات الاقتصادي الأهم يتركز في النطاق الأوسط (نطاق الضوي)." },
+            { id: 9, q: "ينتمى مكون ام بجمة للكربونى السفلى يتبع لاعلى بمكون القصيب الذى ينتمى للكربونى العلوى.", isTrue: false, correction: ["أبو دربة", "ابو دربة", "أبو ثورا", "ابو ثورا"], e: "في سيناء، مكون أم بجمة (كربوني سفلي) يعلوه استراتجرافياً مكون أبو دربة (أو أبو ثورا) المنتمي للكربوني العلوي، وليس القصيب (الذي ينتمي للبرمي)." },
+            { id: 10, q: "يشهد الالبى فى مصر تقدم ملحوظ للبحار ليغطى اجزاء كبيرة من شمال وجنوب الصحراء الغربية.", isTrue: false, correction: ["الأبتي", "الابتي", "Aptian"], e: "يشهد عصر الأبتي أول تقدم ملحوظ وواسع للبحار في الكريتاسي ليغطي أجزاء شاسعة من شمال وجنوب الصحراء الغربية متزامناً مع الارتفاع العالمي لمنسوب البحر." },
+            { id: 11, q: "مكون طيبة فى مصر بانه رصيف واسع من الكربونات وينتمى للايوسين الاوسط.", isTrue: false, correction: ["الإيوسين المبكر", "الايوسين المبكر", "الإيوسين السفلي", "الايوسين السفلي"], e: "مكون طيبة (Thebes Formation) يشكل رصيفاً واسعاً من الكربونات على الحافة الجنوبية لبحر التيثس، وهو مميز جيولوجياً لعصر الإيوسين المبكر (Early Eocene)." },
+            { id: 12, q: "مكون النوبيا (أ) فى خليج السويس مكافئ لمكون القصيب فى سيناء المنتمى اليه عصر البرمى.", isTrue: false, correction: ["مكون المالحة", "المالحة"], e: "الوحدة العليا للحجر الرملي النوبي (Nubia A) تنتمي للطباشيري السفلي، وهي تكافئ استراتجرافياً مكون المالحة في خليج السويس وسيناء (عصر الألبي)." },
+            { id: 13, q: "تعتبر هضبة المارمريكا على شكل مثلث راسه غرب دلتا النيل وقاعدته الى الحدود الليبية وهى مكونة من صخور الطفلة والتى تنتمى لعصر الطباشيرى.", isTrue: false, correction: ["الحجر الجيري عصر الميوسين", "الحجر الجيري", "الميوسين"], e: "هضبة المارمريكا هي هضبة جيرية ترسبت في عصر الميوسين (Miocene)، وتتكون أساساً من الحجر الجيري الأبيض الصلد، وليس طفلة طباشيرية." },
+            { id: 14, q: "اقدم وحدة صخرية تؤكد عصر الكربونى فى منطقة خليج السويس هى مكون أم بجمة والتى تضاهى طبقات النوبيا (A).", isTrue: false, correction: ["مكون أبو دربة", "ابو دربة", "Nubia B", "نوبيا ب"], e: "مكون أبو دربة (Abu Durba shale) هو أول وحدة تؤكد وتثبت عصر الكربوني بالمنطقة استناداً للحفريات، وهو يكافئ الطبقة (Nubia B) في تقسيمات شركات البترول." },
+            { id: 15, q: "يمثل ترسيب طبقات الحجر الرملى لعصر الكربونى فى خليج السويس الى الترسيب القارى بينما الدولومايت الى الترسيب البحرى ثم الجزء العلوى من الرمل مرة اخرى يشير ذلك لتكوين سحنات الشعاب المرجانية.", isTrue: false, correction: ["سحنة الدلتا", "الدلتا", "Deltaic facies"], e: "التغير العكسي من الترسيب البحري (الدولومايت) إلى الترسيب الرملي الحاوي لأشجار قشرية يمثل انتقالاً إلى بيئة مصبات الأنهار وتكوين سحنة الدلتا." },
+            { id: 16, q: "اثناء الترياسى والجوراسى كان شرق مصر مرتفعا عن الاجزاء الغربية ومع بداية اوائل الطباشيرى نجد ان غرب مصر ذات تركيب منخفض.", isTrue: false, correction: ["كان شرق مصر منخفضا", "شرق مصر منخفضا"], e: "خلال الترياسي والجوراسي، كان شرق مصر يأخذ وضعاً تركيبياً منخفضاً استقبل التقدمات البحرية، وانعكس الوضع في أوائل الطباشيري حيث انخفض الغرب وارتفع الشرق." },
+            { id: 17, q: "فى الايوسين العلوى انحسر البحر وانكشفت تكوينات طيبة حتى منخفض الفيوم وترسب فى البحر المنكمش مكون إسنا.", isTrue: false, correction: ["تكوينات المقطم ومكون المعادي", "المقطم والمعادي", "المقطم", "المعادي"], e: "مع انحسار البحر في الإيوسين العلوي، انكشفت تكوينات المقطم الجيرية، وترسب في البحر المتراجع (المنكمش) طبقات مكون المعادي الفتاتية البنية." },
+            { id: 18, q: "ان خسف البحر Red Sea Rift الاحمر قد حدث اثناء عصر الميوسين مما نتج عنه ندرة الامطار.", isTrue: false, correction: ["الأوليجوسين وغزارة الأمطار", "الأوليجوسين", "الاوليجوسين", "غزارة الامطار"], e: "حركات التصدع والخسف التي كونت البحر الأحمر نشطت بنهاية الأوليجوسين، وتميز هذا العهد بمناخ مطير جداً (غزارة الأمطار) أدى لنشأة غابات كالجبل الأحمر والقطراني." },
+            { id: 19, q: "تكونت جبال الالب الاوروبية اثناء عصر الايوسين ومن نتائجها ازاحة قارة افريقيا ناحية الجنوب.", isTrue: false, correction: ["الأوليجوسين وازاحة إفريقيا ناحية الشمال", "الأوليجوسين وشمالا", "الاوليجوسين"], e: "الحركات التي شكلت جبال الألب نتجت عن زحزحة قارة إفريقيا نحو الشمال خلال عهدي الأوليجوسين والميوسين، مما قلل الأمطار لاحقاً وابعد مصر عن خط الاستواء." },
+            { id: 20, q: "يقع مكون السباعية بعدم توافق فوق مكون الجلف الكبير ويقع فوقها بتوافق مكون المغربى.", isTrue: false, correction: ["مكون أبو بلاص", "ابو بلاص"], e: "في التتابع الاستراتجرافي للجنوب، يرقد مكون السباعية (رملي نهري) فوق مكون أبو بلاص بتوافق بسيط، ويعلوه مكون المغربي." },
+            { id: 21, q: "تتميز الوحدة السفلى للحجر الرملى النوبى بوجود رواسب خام الحديد البطروخى oolitic iron ore.", isTrue: false, correction: ["الوحدة المتوسطة", "Nubia B", "نوبيا ب"], e: "خام الحديد البطروخي الاقتصادي في أسوان يتواجد بوضوح في قاعدة الوحدة المتوسطة من مجموعة الحجر الرملي النوبي." },
+            { id: 22, q: "مع انحصار البحار فى عصر الايوسين العلوى ظهر مكون المقطم (الايوسين الاوسط) وترسب فى البحر المنكمش طبقات بنية فتاتية تنتمى لمكون الجبل الاحمر.", isTrue: false, correction: ["مكون المعادي", "المعادي"], e: "ترسبت في البحر المتراجع طبقات مكون المعادي التي تميل للون البني لاختلاطها بالرواسب القارية، بينما الجبل الأحمر أوليجوسيني نهري خالص." },
+            { id: 23, q: "مكون الجبل الاحمر الذى يتبع عصر الاوليجوسين يكافئ مكون النخيل فى منطقة الفيوم عند جبل القطرانى.", isTrue: false, correction: ["مكون جبل القطراني", "جبل القطراني", "القطراني"], e: "مكون الجبل الأحمر بالقاهرة يكافئه استراتجرافياً وزمنياً (في الأوليجوسين) مكون جبل القطراني بالفيوم." },
+            { id: 24, q: "معدل تراكم الرواسب قبل غمر بحر الطباشيرى اقل من معدل هبوط سطح الارض ولذلك نجد بحر الطباشيرى مياهه عميقة.", isTrue: false, correction: ["معدل التراكم يفوق الهبوط وبيئته ضحلة", "التراكم يفوق الهبوط"], e: "في أوائل الطباشيري كان معدل تراكم الرواسب يفوق معدل الهبوط مما شكل بيئة ضحلة، ولم يصبح عميقاً إلا لاحقاً (في المجموعة العليا) حين تفوق الهبوط على التراكم." },
+            { id: 25, q: "تغطى الصخور الأيوسينية فى شبه جزيرة سيناء مساحات شاسعة من جنوب ووسط سيناء وتشمل هضبتى ابى راس وابو رواش.", isTrue: false, correction: ["العجمة والتيه", "هضبتي العجمة والتيه", "التيه والعجمة"], e: "الهضاب الأيوسينية الجيرية تمتد في وسط سيناء لتشكل الهضاب الكبرى المعروفة بهضبة التيه وهضبة العجمة." },
+            { id: 26, q: "احدث الطبقات البحرية الموجودة والتى تقع تحت طبقات الميزوزوى فى الصحراء الغربية تنتمى لعصر الديفونى.", isTrue: false, correction: ["عصر الكربوني", "الكربوني", "الكربونى"], e: "أحدث طبقات الباليوزوي في مصر قبل غزو الميزوزوي هي طبقات الكربوني العلوي/البرمي المبكر (مثل مكون أحيمر وشمال وادي مالك)." },
+            { id: 27, q: "ان زمن الكالوفى ينتمى للجوراسى العلوى بينما زمن التورونى ينتمى للطباشيرى السفلى.", isTrue: false, correction: ["الكالوفي جوراسي أوسط والتوروني طباشيري علوي", "جوراسي أوسط وطباشيري علوي"], e: "الكالوفي يتبع زمنياً الجوراسي الأوسط، بينما التوروني هو أحد العصور الهامة في الطباشيري المتأخر (العلوي)." },
+            { id: 28, q: "يعتبر مكون الناقوس الذى ينتمى للكربونى السفلى ذات قيمة اقتصادية كبيرة حيث يتم انتاج الكاولين والرمل الزجاجى منه والمفيد فى صناعة الزجاج.", isTrue: false, correction: ["مكون أبو ثورا", "ابو ثورا", "أبو ثورة"], e: "الرمال الزجاجية فائقة النقاء ورواسب الكاولين الاقتصادية تُستخرج من طبقات الكربوني السفلي التابعة لمكون أبو ثورا." },
+            { id: 29, q: "فى مكون عريف الناقة والذى ينتمى لعصر الترياسى توجد وحدة حفرية مميزة تنتمى للطبقات البحرية وتسمى طبقة المرجانيات.", isTrue: false, correction: ["طبقة السيراتيت", "السيراتيت", "Ceratites"], e: "الوحدة البحرية المميزة في عريف الناقة للترياسي المتوسط تُعرف عالمياً بطبقات 'السيراتيت' نظراً لغناها بأمونايت السيراتيت." },
+            { id: 30, q: "يرجع اختفاء طبقات الترياسى فى معظم ابار شمال الصحراء الغربية الى ان هذه المنطقة قد تعرضت لعمليات طى وتكسير ادى الى نحتها وتعريتها.", isTrue: false, correction: ["عمليات رفع", "الرفع", "Uplifting"], e: "بنهاية الباليوزوي تعرضت شمال الصحراء الغربية لفترة ثبات تكتوني مصحوبة برفع (Uplifting) جعلها منطقة موجبة تتعرض للنحت طوال الترياسي." },
+            { id: 31, q: "سادت خلال الجزء العلوى من الترياسى والجزء السفلى من طبقات الجوراسى ان البيئة كانت قارية بينما فى الجوراسى الاوسط كانت البيئة شاطئية.", isTrue: false, correction: ["انتقالية شبه مالحة والجوراسي الأوسط بحرية", "انتقالية وبحرية مفتوحة"], e: "سادت البيئات شبه المالحة والشاطئية (الانتقالية) في أواخر الترياسي وأوائل الجوراسي، بينما الجوراسي الأوسط ميزه التقدم العظيم للبحر (البيئة البحرية المفتوحة)." },
+            { id: 32, q: "مكون طبقات النوبيا (A) عند خليج السويس تكافئ مكون القصيب فى سيناء والصحراء الشرقية ومكون العربة فى جبل العوينات.", isTrue: false, correction: ["مكون المالحة أو السباعية", "المالحة", "السباعية"], e: "مكون النوبيا (A) يعود للطباشيري السفلي، ويضاهي استراتجرافياً مكون المالحة في سيناء وخليج السويس، ومكون السباعية في جنوب الصحراء الغربية." },
+            { id: 33, q: "مكون الملحة والذى ينتمى لعصر الالبى يكافئ مكون القصير فى منطقة سفاجا- القصير على ساحل البحر الاحمر.", isTrue: false, correction: ["مكون الطارف", "الطارف"], e: "حسب الشيت المرفق يعتبر الطارف هو البديل، ومعمارياً مكون المالحة فتاتي ألبي، بينما الطارف كونياسي/توروني والقصير فتاتي كامباني." },
+            { id: 34, q: "الوحدة السفلى من الطباشيرى والتى تشمل طبقة كربونات هامة ذات امتداد واسع تسمى مكون الخريطة.", isTrue: false, correction: ["مكون العلمين الدولومايتي", "العلمين"], e: "التتابع التحت سطحي للطباشيري المبكر في الشمال يحوي طبقة كربوناتية وحيدة شديدة الاتساع وتُعد صخر خزان هام، وهي دولومايت العلمين." },
+            { id: 35, q: "معظم التكوينات الصخرية المكونة لرواسب عصور الحقبة القديمة تميز الترسيب فى بيئة بحرية مفتوحة.", isTrue: false, correction: ["بيئة شاطئية إلى نهرية", "قارية"], e: "الغالبية العظمى من صخور الباليوزوي (الحقبة القديمة) في مصر هي رواسب فتاتية نهرية أو دلتاوية وشاطئية ضحلة ممثلة بالحجر الرملي النوبي." },
+            { id: 36, q: "مكون الجلالة فى خليج السويس تعتبر مكافئا زمنيا لمكون المطلة فى سيناء.", isTrue: false, correction: ["مكوني الراحة والحلال", "الراحة والحلال"], e: "مكون الجلالة رُسب خلال عصر السينوماني في الصحراء الشرقية، ويكافئه تماماً في سيناء لنفس العصر مكون الحلال الكربوناتى ومكون الراحة الفتاتي، وليس المطلة (الذي ينتمي للسنتوني/كونياسي)." },
+            { id: 37, q: "مكون ابو رواش فى شمال الصحراء الغربية مكافئ لمكونى أبو قضا والوطا فى سيناء.", isTrue: true, correction: [], e: "صحيح، مكون أبو رواش ينتمي للعهد التوروني-الكونياسي في الصحراء الغربية، وهو يعادل جيولوجياً التتابعات التورونية في سيناء الممثلة بمكوني أبو قضا والوطا." },
+            { id: 38, q: "ينتمى الجزء العلوى من مكون الداخلة لعهد الباليوسين بينما الجزء السفلى للماستريختى.", isTrue: false, correction: ["أوائل الباليوسين وأواخر الماستريختي", "الباليوسين والماستريختي"], e: "مكون طفل الداخلة يمتد عبر الحد الفاصل؛ فجزئه السفلي (عضو الحمامة) يمثل نهاية الماستريختي، وجزئه العلوي (عضو البيضة) يمثل أوائل الباليوسين." },
+            { id: 39, q: "مكون الخومن فى الواحات البحرية يكافئ مكون السدر فى سيناء وكلاهما ينتمى للتورونى.", isTrue: false, correction: ["كلاهما ينتمي للماستريختي", "الماستريختي"], e: "يمثل كل من مكون السدر (شرقاً) ومكون الخومن (غرباً) صخور الطباشير الأبيض الناصع التي ترسبت في تقدم البحر العظيم خلال عصر الماستريختي." },
+            { id: 40, q: "يتم انتاج الفحم من مناجم الفحم بسيناء من مكون ابو راس الذى ينتمى للابتى.", isTrue: false, correction: ["مكون الصفا", "الصفا"], e: "تتواجد عروق الفحم الاقتصادي في شمال سيناء (منجم المغارة) حصرياً ضمن طبقات مكون الصفا الفتاتية التي تكونت إبان تراجع البحر في الجوراسي الأوسط (الباثوني)." },
+            { id: 41, q: "يعد اكبر غزو بحرى Marine transgression فى الفانيروزوى Phanerozoic على الاراضى المصرية فى عصر الجوراسى.", isTrue: false, correction: ["عصر الطباشيري العلوي", "الطباشيري العلوي", "الماستريختي"], e: "أوسع طغيان لبحر التيثس على أراضي مصر طوال دهر الحياة الظاهرة حدث خلال الطباشيري المتأخر (تحديداً الماستريختي)، حيث غطى البحر معظم أرجاء مصر." },
+            { id: 42, q: "يعتبر مكون ام بجمة فى سيناء مكافئا زمنيا سطحيا للجزء العلوى من مكون ابو الدرج والجزء السفلى من مكون الإحمير على الجانب الغربى لخليج السويس.", isTrue: false, correction: ["مكون أبو دربة", "ابو دربة", "أبو ثورا"], e: "بالمضاهاة عبر خليج السويس، فإن مكون أبو دربة/أبو ثورا (كربوني علوي) في سيناء يكافئ مكون أبو الدرج ورود الحمل وأحيمر السفلي في الصحراء الشرقية، بينما أم بجمة أقدم (كربوني سفلي)." }
+        ];
+
+        let currentIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let flaggedQuestions = new Array(quizData.length).fill(false);
+        let checkedQuestions = new Array(quizData.length).fill(false);
+        let timeElapsed = 0;
+        let timerInterval;
+
+        function normalizeArabic(text) {
+            if (!text) return "";
+            return text.toString().trim()
+                .replace(/[\u064B-\u0652]/g, "")
+                .replace(/[أإآ]/g, "ا")
+                .replace(/ة/g, "ه")
+                .replace(/ى/g, "ي")
+                .replace(/[-_.]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function shuffleQuestions() {
+            for (let i = quizData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [quizData[i], quizData[j]] = [quizData[j], quizData[i]];
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.total-questions-count').forEach(el => el.innerText = quizData.length);
+
+            const savedAnswers = localStorage.getItem('egy-geo-tf-answers');
+            if (savedAnswers) {
+                userAnswers = JSON.parse(savedAnswers);
+            } else {
+                shuffleQuestions();
+            }
+
+            const savedFlags = localStorage.getItem('egy-geo-tf-flags');
+            if (savedFlags) flaggedQuestions = JSON.parse(savedFlags);
+
+            const savedChecked = localStorage.getItem('egy-geo-tf-checked');
+            if (savedChecked) checkedQuestions = JSON.parse(savedChecked);
+
+            const savedTime = localStorage.getItem('egy-geo-tf-time');
+            if (savedTime) timeElapsed = parseInt(savedTime, 10);
+
+            buildGrid();
+            renderQuestion();
+            startTimer();
+
+            if (localStorage.getItem('egy-geo-tf-dark') === 'true') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').innerText = "☀️";
+            }
+        });
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('egy-geo-tf-dark', isDark);
+            document.getElementById('theme-icon').innerText = isDark ? "☀️" : "🌙";
+            updateGridColors();
+            renderQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                localStorage.setItem('egy-geo-tf-time', timeElapsed);
+                const mins = String(Math.floor(timeElapsed / 60)).padStart(2, '0');
+                const secs = String(timeElapsed % 60).padStart(2, '0');
+                document.getElementById('timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function buildGrid() {
+            const grid = document.getElementById('questions-grid');
+            grid.innerHTML = '';
+            quizData.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.id = `grid-btn-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                grid.appendChild(btn);
+            });
+            updateGridColors();
+        }
+
+        function isQuestionCorrect(index) {
+            const answer = userAnswers[index];
+            if (!answer) return false;
+            
+            const item = quizData[index];
+            if (item.isTrue === true) {
+                return answer.choice === true;
+            } else {
+                if (answer.choice !== false) return false;
+                const studentCorrection = answer.correctionText || "";
+                return item.correction.some(v => normalizeArabic(v) === normalizeArabic(studentCorrection));
+            }
+        }
+
+        function updateGridColors() {
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+            
+            quizData.forEach((q, i) => {
+                const btn = document.getElementById(`grid-btn-${i}`);
+                if (!btn) return;
+                
+                let classList = ["p-2", "text-xs", "font-bold", "rounded-xl", "border", "transition", "focus:outline-none", "cursor-pointer", "text-center"];
+                
+                if (i === currentIndex) {
+                    classList.push("ring-4", isDarkTheme ? "ring-purple-500/30" : "ring-purple-300", "border-purple-600");
+                } else {
+                    classList.push(isDarkTheme ? "border-slate-700" : "border-slate-200");
+                }
+                
+                if (checkedQuestions[i]) {
+                    const correct = isQuestionCorrect(i);
+                    classList.push(correct ? "bg-green-600" : "bg-red-600", "text-white", "border-transparent");
+                } else if (flaggedQuestions[i]) {
+                    classList.push("bg-amber-500", "text-slate-900", "border-transparent", "font-black");
+                } else {
+                    if (isDarkTheme) {
+                        classList.push("bg-slate-800", "text-slate-200", "hover:border-purple-500");
+                    } else {
+                        classList.push("bg-white", "text-slate-700", "hover:border-purple-500");
+                    }
+                }
+                
+                btn.className = classList.join(" ");
+            });
+            
+            const answeredCount = checkedQuestions.filter(c => c === true).length;
+            let score = 0;
+            checkedQuestions.forEach((c, idx) => {
+                if (c && isQuestionCorrect(idx)) score++;
+            });
+            
+            document.getElementById('live-score').innerText = score;
+            document.getElementById('answered-count').innerText = answeredCount;
+            document.getElementById('sidebar-progress').innerText = answeredCount;
+        }
+
+        function renderQuestion() {
+            const currentItem = quizData[currentIndex];
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+            
+            document.getElementById('current-question-title').innerText = `السؤال ${currentIndex + 1} من ${quizData.length} (صح أم خطأ)`;
+            const progressPercent = Math.round(((currentIndex + 1) / quizData.length) * 100);
+            document.getElementById('progress-percent').innerText = `${progressPercent}%`;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            document.getElementById('question-text').innerText = `${currentIndex + 1}. ${currentItem.q}`;
+
+            const flagBtn = document.getElementById('btn-flag');
+            if (flaggedQuestions[currentIndex]) {
+                flagBtn.className = "w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer text-white bg-amber-500 border-amber-600 shrink-0 select-none focus:outline-none";
+            } else {
+                flagBtn.className = `w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer shrink-0 select-none focus:outline-none ${isDarkTheme ? 'border-slate-700 text-slate-400 bg-slate-800 hover:border-amber-500' : 'border-slate-200 text-slate-400 bg-white hover:border-amber-500'}`;
+            }
+
+            const trueBtn = document.getElementById('choice-true');
+            const falseBtn = document.getElementById('choice-false');
+            const corrWrapper = document.getElementById('correction-wrapper');
+            const corrInput = document.getElementById('correction-input');
+            const feedbackPanel = document.getElementById('feedback-panel');
+            
+            corrInput.value = "";
+            corrInput.disabled = false;
+            trueBtn.disabled = false;
+            falseBtn.disabled = false;
+            
+            // إصلاح حاسم وجذري: تفريغ وإخفاء لوحة الفيدباك تماماً لمنع تسريب الإجابات القديمة مسبقاً
+            feedbackPanel.classList.add('hidden');
+            feedbackPanel.innerHTML = '';
+
+            const savedAnswer = userAnswers[currentIndex];
+            
+            let activeTrueClass = isDarkTheme ? "bg-green-950/40 border-green-500 text-green-400 text-xl shadow-inner" : "bg-green-100 border-green-600 text-green-900 text-xl shadow-inner";
+            let activeFalseClass = isDarkTheme ? "bg-red-950/40 border-red-500 text-red-400 text-xl shadow-inner" : "bg-red-100 border-red-600 text-red-900 text-xl shadow-inner";
+            let normalClass = isDarkTheme ? "border-slate-700 text-slate-300 bg-slate-800 hover:border-purple-500" : "border-slate-200 text-slate-700 bg-white hover:border-purple-500";
+
+            trueBtn.className = `p-4 rounded-2xl border-2 font-bold text-center transition-all cursor-pointer focus:outline-none flex items-center justify-center gap-2 text-base ${normalClass}`;
+            falseBtn.className = `p-4 rounded-2xl border-2 font-bold text-center transition-all cursor-pointer focus:outline-none flex items-center justify-center gap-2 text-base ${normalClass}`;
+
+            if (savedAnswer !== null && savedAnswer !== undefined) {
+                if (savedAnswer.choice === true) {
+                    trueBtn.className = trueBtn.className.replace(normalClass, activeTrueClass);
+                    corrWrapper.classList.add('hidden');
+                } else if (savedAnswer.choice === false) {
+                    falseBtn.className = falseBtn.className.replace(normalClass, activeFalseClass);
+                    corrWrapper.classList.remove('hidden');
+                    corrInput.value = savedAnswer.correctionText || "";
+                }
+            } else {
+                corrWrapper.classList.add('hidden');
+            }
+
+            const checkBtn = document.getElementById('btn-check');
+            const nextBtn = document.getElementById('btn-next');
+            const submitBtn = document.getElementById('btn-submit-quiz');
+
+            if (checkedQuestions[currentIndex]) {
+                trueBtn.disabled = true;
+                falseBtn.disabled = true;
+                corrInput.disabled = true;
+                
+                if (currentItem.isTrue === true) {
+                    trueBtn.className += " ring-4 ring-green-500";
+                } else {
+                    falseBtn.className += " ring-4 ring-green-500";
+                    const isCorrCorrect = currentItem.correction.some(v => normalizeArabic(v) === normalizeArabic(corrInput.value));
+                    corrInput.className = `w-full p-2.5 rounded-xl border text-sm focus:outline-none transition font-bold ${isCorrCorrect ? 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950/20 dark:text-green-400' : 'border-red-500 bg-red-50 text-red-900 dark:bg-red-950/20 dark:text-red-400'}`;
+                }
+
+                checkBtn.classList.add('hidden');
+                showFeedbackPanel(isQuestionCorrect(currentIndex));
+                if (currentIndex === quizData.length - 1) {
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    submitBtn.classList.add('hidden');
+                }
+            } else {
+                checkBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            updateGridColors();
+        }
+
+        function selectChoice(isTrueChoice) {
+            if (checkedQuestions[currentIndex]) return;
+            
+            const currentAnswer = userAnswers[currentIndex] || { choice: null, correctionText: "" };
+            currentAnswer.choice = isTrueChoice;
+            
+            userAnswers[currentIndex] = currentAnswer;
+            localStorage.setItem('egy-geo-tf-answers', JSON.stringify(userAnswers));
+            renderQuestion();
+        }
+
+        document.getElementById('correction-input').addEventListener('input', (e) => {
+            if (userAnswers[currentIndex] && userAnswers[currentIndex].choice === false) {
+                userAnswers[currentIndex].correctionText = e.target.value;
+                localStorage.setItem('egy-geo-tf-answers', JSON.stringify(userAnswers));
+            }
+        });
+
+        function toggleFlag() {
+            flaggedQuestions[currentIndex] = !flaggedQuestions[currentIndex];
+            localStorage.setItem('egy-geo-tf-flags', JSON.stringify(flaggedQuestions));
+            renderQuestion();
+        }
+
+        function checkCurrentAnswer() {
+            if (userAnswers[currentIndex] === null || userAnswers[currentIndex].choice === null) {
+                alert("يرجى اختيار (صحيحة أو خاطئة) أولاً قبل التحقق من الإجابة يا فنان!");
+                return;
+            }
+            
+            checkedQuestions[currentIndex] = true;
+            localStorage.setItem('egy-geo-tf-checked', JSON.stringify(checkedQuestions));
+            renderQuestion();
+        }
+
+        function showFeedbackPanel(isCorrect) {
+            const panel = document.getElementById('feedback-panel');
+            const currentItem = quizData[currentIndex];
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+
+            panel.classList.remove('hidden');
+            
+            let statusTitle = isCorrect ? "✓ إجابة صحيحة وممتازة!" : "✗ الإجابة غير صحيحة.";
+            
+            let themeClasses = isCorrect 
+                ? (isDarkTheme ? 'border-emerald-800 bg-emerald-950/20 text-emerald-400' : 'border-emerald-200 bg-emerald-50 text-emerald-800')
+                : (isDarkTheme ? 'border-red-900/40 bg-red-950/30 text-red-300' : 'border-rose-200 bg-rose-50 text-rose-800');
+
+            let modelAnswerSection = "";
+            if (currentItem.isTrue === false) {
+                modelAnswerSection = `<div class="my-2 p-2 rounded-lg model-answers-box border text-xs md:text-sm font-black">التصحيح المعتمد للمصطلح: <span class="underline text-emerald-600 dark:text-emerald-400">${currentItem.correction[0]}</span></div>`;
+            }
+
+            panel.className = `mt-5 p-4 rounded-xl border ${themeClasses} font-medium text-right`;
+            panel.innerHTML = `
+                <div class="font-black mb-1 text-sm md:text-base">${statusTitle}</div>
+                ${modelAnswerSection}
+                <div class="text-xs md:text-sm leading-relaxed"><b class="underline">التحليل العلمي للرصيف الاستراتجرافي:</b> ${currentItem.e}</div>
+            `;
+        }
+
+        function navigateQuestion(direction) {
+            currentIndex += direction;
+            renderQuestion();
+            const activeBtn = document.getElementById(`grid-btn-${currentIndex}`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentIndex = index;
+            renderQuestion();
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            
+            let correct = 0, wrong = 0, unanswered = 0;
+            quizData.forEach((q, i) => {
+                if (!checkedQuestions[i]) unanswered++;
+                else if (isQuestionCorrect(i)) correct++;
+                else wrong++;
+            });
+
+            const percent = Math.round((correct / quizData.length) * 100);
+
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('navigation-sidebar').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            document.getElementById('final-percentage').innerText = percent;
+            document.getElementById('final-correct').innerText = correct;
+            document.getElementById('final-wrong').innerText = wrong;
+            document.getElementById('final-unanswered').innerText = unanswered;
+
+            buildComprehensiveReview();
+        }
+
+        function buildComprehensiveReview() {
+            const container = document.getElementById('comprehensive-review-container');
+            container.innerHTML = '';
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+
+            quizData.forEach((q, i) => {
+                const isCorrect = checkedQuestions[i] && isQuestionCorrect(i);
+                const card = document.createElement('div');
+                
+                if (isDarkTheme) {
+                    card.className = `p-4 rounded-2xl border text-sm text-right space-y-2 ${isCorrect ? 'bg-emerald-950/20 border-emerald-800 text-slate-200' : 'bg-red-950/20 border-red-900/40 text-slate-200'}`;
+                } else {
+                    card.className = `p-4 rounded-2xl border text-sm text-right space-y-2 ${isCorrect ? 'bg-emerald-50/40 border-emerald-200 text-slate-800' : 'bg-rose-50/40 border-rose-200 text-slate-800'}`;
+                }
+                
+                let studentInputReview = "";
+                const ans = userAnswers[i];
+                if (!ans || ans.choice === null) {
+                    studentInputReview = `<p class="text-rose-500 font-bold">متروك دون إجابة</p>`;
+                } else {
+                    let choiceText = ans.choice ? "صحيحة" : "خاطئة";
+                    studentInputReview = `<p>إجابة الطالب: اختار أنها عبارة (<span class="font-bold">${choiceText}</span>)</p>`;
+                    if (q.isTrue === false && ans.choice === false) {
+                        studentInputReview += `<p>تصحيح الطالب: (<span class="font-bold">${ans.correctionText || 'لم يكتب تصحيح'}</span>) | التصحيح النموذجي: <span class="text-emerald-500 font-black">${q.correction[0]}</span></p>`;
+                    }
+                }
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2 mb-1">
+                        <span class="font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'} text-base">${i + 1}. ${q.q}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold whitespace-nowrap ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                            ${isCorrect ? 'صحيح ✓' : 'خطأ ✗'}
+                        </span>
+                    </div>
+                    <div class="text-xs ${isDarkTheme ? 'text-slate-400' : 'text-slate-500'} font-semibold space-y-1 border-t border-dashed pt-2">
+                        ${studentInputReview}
+                    </div>
+                    <div class="text-xs mt-2 p-3 rounded-xl border leading-relaxed font-medium ${isDarkTheme ? 'bg-slate-900 border-slate-700 text-slate-300' : 'bg-white border-slate-100 text-slate-700'}">
+                        <b>📍 التفسير العلمي المعتمد:</b> ${q.e}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function exportMistakesToFile() {
+            const mistakes = quizData.filter((q, i) => !checkedQuestions[i] || !isQuestionCorrect(i));
+            
+            if(mistakes.length === 0) {
+                alert('عاش يا بطل! نتيجتك 100% ومفيش أي أخطاء لتصديرها.');
+                return;
+            }
+
+            let htmlContent = `
+            <!DOCTYPE html>
+            <html lang="ar" dir="rtl">
+            <head>
+                <meta charset="UTF-8">
+                <title>ملخص مراجعة أخطاء الصح والخطأ - ليلة الامتحان</title>
+                <style>
+                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; padding: 40px 20px; line-height: 1.6; max-width: 900px; margin: 0 auto; direction: rtl; text-align: right; }
+                    .header { background: linear-gradient(135deg, #6b21a8, #4338ca); color: white; padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 30px; }
+                    .header h1 { margin: 0; font-size: 24px; font-weight: 900; }
+                    .card { background: white; border: 1px solid #fee2e2; border-right: 6px solid #dc2626; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+                    .q-title { font-size: 16px; font-weight: bold; color: #0f172a; margin-bottom: 12px; }
+                    .ans-row { font-size: 14px; color: #1e293b; margin-top: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+                    .ans-row span { color: #16a34a; font-weight: 900; }
+                    .exp-box { background-color: #f0fdf4; border: 1px solid #dcfce7; padding: 12px 15px; border-radius: 10px; font-size: 13px; color: #166534; margin-top: 12px; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>📝 ملزمة مراجعة أخطاء الصح والخطأ بالتصحيح</h1>
+                    <p>تم حصر عدد (${mistakes.length}) عبارة تحتاج للتركيز وإعادة ضبط معلوماتها الاستراتجرافية</p>
+                </div>
+            `;
+
+            mistakes.forEach((q) => {
+                const idx = quizData.findIndex(item => item.id === q.id);
+                const ans = userAnswers[idx];
+                let studentStatus = "لم يتم حله";
+                if(ans) {
+                    studentStatus = ans.choice ? "اخترت (صحيحة)" : `اخترت (خاطئة) بتصحيح: [${ans.correctionText || 'فارغ'}]`;
+                }
+                
+                let correctSolutionText = q.isTrue ? "العبارة صحيحة تماماً" : `العبارة خاطئة، والتصحيح المعتمد: <span>${q.correction[0]}</span>`;
+
+                htmlContent += `
+                <div class="card">
+                    <div class="q-title">سؤال ${idx + 1}: ${q.q}</div>
+                    <div class="ans-row">
+                        إفادتك أثناء الحل: <b style="color:#b91c1c">${studentStatus}</b><br>
+                        ⬅️ التوجيه القياسي الصحيح: <b>${correctSolutionText}</b>
+                    </div>
+                    <div class="exp-box"><b>💡 التفسير الحفري والجيولوجي المعتمد:</b> ${q.e}</div>
+                </div>
+                `;
+            });
+
+            htmlContent += `
+                    <footer style="text-align: center; margin-top: 40px; color: #94a3b8; font-size: 12px;">ملف مراجعة مخصص لدعم الحفظ البصري لطبقات مصر الجيولوجية</footer>
+                </body>
+            </html>
+            `;
+
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute("download", "مراجعة_أخطاء_صح_وغلط_جيولوجية_مصر.html");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function confirmRestart() {
+            if (confirm("هل تريد إعادة الشيت من البداية؟ سيتم تصفير التايمر والإجابات وإعادة خلط الأسئلة الـ 42 لتجنب الحفظ الصم وبناء فهم حقيقي.")) {
+                restartQuiz();
+            }
+        }
+
+        function restartQuiz() {
+            localStorage.removeItem('egy-geo-tf-answers');
+            localStorage.removeItem('egy-geo-tf-flags');
+            localStorage.removeItem('egy-geo-tf-checked');
+            localStorage.removeItem('egy-geo-tf-time');
+
+            shuffleQuestions();
+
+            currentIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            flaggedQuestions = new Array(quizData.length).fill(false);
+            checkedQuestions = new Array(quizData.length).fill(false);
+            timeElapsed = 0;
+            
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('navigation-sidebar').classList.remove('hidden');
+            
+            buildGrid();
+            renderQuestion();
+            clearInterval(timerInterval);
+            startTimer();
+        }
+    </script>
+</body>
+</html>
